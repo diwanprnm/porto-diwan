@@ -27,12 +27,6 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/content ./content
-
-# Generate admin secret on container start if not set
-RUN if [ -z "$ADMIN_SECRET" ]; then \
-      echo "ADMIN_SECRET=$(openssl rand -hex 32)" >> .env; \
-    fi
 
 # Dibutuhkan oleh `npm run db:migrate` di dalam container. Sebelumnya content/
 # tidak ikut disalin, sehingga process.cwd()/content/profile.json tidak ada dan
@@ -55,5 +49,15 @@ COPY --from=builder /app/db ./db
 COPY --from=builder /app/src/lib/pure.mjs ./src/lib/pure.mjs
 
 EXPOSE 3000
+
+# Jalankan sebagai user non-root. Image node default berjalan sebagai root, jadi
+# kalau aplikasi berhasil di-RCE (persis yang terjadi di CVE-2025-55182), proses
+# penyerang memegang root DI DALAM container — cukup untuk menulis ke volume,
+# memasang cron, dan bergerak ke host lewat kernel/volume.
+#
+# User `node` (uid 1000) sudah ada di image node. Direktori yang perlu ditulis
+# runtime: /app/.next/cache. Diberikan sebelum USER supaya tidak perlu root.
+RUN mkdir -p /app/.next/cache && chown -R node:node /app/.next /app/content
+USER node
 
 CMD ["npm", "start"]

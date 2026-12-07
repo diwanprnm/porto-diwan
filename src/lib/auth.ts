@@ -3,9 +3,26 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 
-const SECRET = new TextEncoder().encode(
-  process.env.ADMIN_SECRET || "change-me-to-a-long-random-string"
-);
+// Nilai default dulu dipakai sebagai fallback. Itu berarti siapa pun yang tahu
+// string default-nya bisa menandatangani cookie admin sendiri — tanpa pernah
+// menebak password. Sekarang tidak ada fallback: kalau ADMIN_SECRET kosong,
+// terlalu pendek, atau masih nilai contoh, login dan verifikasi cookie gagal.
+//
+// Dibaca saat dipanggil, bukan di top-level: modul ini ikut di-import saat
+// `next build`, dan build tidak punya env produksi. Throw di top-level akan
+// menggagalkan build, bukan menggagalkan penyerang.
+const DEFAULT_SECRET = "change-me-to-a-long-random-string";
+
+function secret(): Uint8Array {
+  const raw = process.env.ADMIN_SECRET;
+  if (!raw || raw === DEFAULT_SECRET || raw.length < 32) {
+    throw new Error(
+      "[auth] ADMIN_SECRET kosong, masih nilai contoh, atau kurang dari 32 karakter. " +
+        "Buat dengan: openssl rand -hex 32"
+    );
+  }
+  return new TextEncoder().encode(raw);
+}
 
 const TOKEN_NAME = "admin_token";
 const TOKEN_MAX_AGE = 60 * 60 * 8; // 8 hours
@@ -30,12 +47,12 @@ export async function createToken(): Promise<string> {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${TOKEN_MAX_AGE}s`)
-    .sign(SECRET);
+    .sign(secret());
 }
 
 export async function verifyToken(token: string): Promise<boolean> {
   try {
-    await jwtVerify(token, SECRET);
+    await jwtVerify(token, secret());
     return true;
   } catch {
     return false;
@@ -45,10 +62,19 @@ export async function verifyToken(token: string): Promise<boolean> {
 export async function validateAdminPassword(password: string): Promise<boolean> {
   const adminHash = process.env.ADMIN_PASSWORD_HASH;
   if (!adminHash) {
-    // On first run without hash set, accept default "admin123"
-    const defaultHash = await bcrypt.hash("admin123", 10);
-    return bcrypt.compare(password, defaultHash);
+    // Dulu di sini ada fallback ke password "admin123" kalau hash tidak di-set.
+    // Itu kredensial default yang diketahui publik dan aktif tanpa ada yang
+    // menyadarinya — satu-satunya yang dibutuhkan penyerang untuk masuk /admin.
+    // Sekarang gagal tertutup: tanpa hash, tidak ada yang bisa login.
+    console.error(
+      "[auth] ADMIN_PASSWORD_HASH kosong — login admin ditolak. " +
+        "Buat dengan: node -e \"console.log(require('bcryptjs').hashSync('passwordBaru', 12))\""
+    );
+    return false;
   }
+  // Hash yang bentuknya salah tidak akan pernah cocok; dilaporkan di top-level
+  // file ini saat start, jadi cukup tolak di sini.
+  if (!/^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(adminHash)) return false;
   return bcrypt.compare(password, adminHash);
 }
 

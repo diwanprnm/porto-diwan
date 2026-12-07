@@ -36,8 +36,11 @@ services:
       # Host "db" adalah nama service di atas — Docker menyediakannya sebagai
       # hostname di jaringan internal compose.
       DATABASE_URL: postgres://porto:porto@db:5432/porto
-      # WAJIB diganti sebelum dipakai di server yang bisa diakses orang lain.
-      ADMIN_SECRET: ${ADMIN_SECRET:-change-me-to-a-long-random-string}
+      # WAJIB diisi (minimal 32 karakter) — tidak ada fallback lagi.
+      # Untuk lokal: ADMIN_SECRET=$(openssl rand -hex 32) docker compose up
+      ADMIN_SECRET: ${ADMIN_SECRET:?ADMIN_SECRET wajib diisi, buat dengan: openssl rand -hex 32}
+      # Tanpa hash, tidak ada yang bisa login ke /admin.
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?ADMIN_PASSWORD_HASH wajib diisi}
     ports:
       - "3000:3000"
 
