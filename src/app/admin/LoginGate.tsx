@@ -40,8 +40,7 @@ export default function LoginGate() {
           </button>
         </form>
         <p className="mt-4 text-xs text-gray-500">
-          Hint: default password adalah <code className="text-teal-300">admin123</code>.
-          Ganti via env <code className="text-teal-300">ADMIN_PASSWORD_HASH</code>.
+          Password diatur lewat env <code className="text-teal-300">ADMIN_PASSWORD_HASH</code>.
         </p>
         <script
           dangerouslySetInnerHTML={{

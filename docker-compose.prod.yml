@@ -66,6 +66,22 @@ services:
       ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?ADMIN_PASSWORD_HASH wajib diisi di env file}
     ports:
       - "${APP_PORT:?APP_PORT wajib diisi di env file}:3000"
+    # Batas sumber daya dan privilege. Ini yang membuat RCE tetap RCE kecil,
+    # bukan server yang seluruh CPU-nya dipakai menambang.
+    #
+    # pids_limit: tanpa batas, satu perintah `for i in $(seq 1000); do ... &`
+    # cukup untuk menghabiskan tabel proses host. Miner biasanya memecah diri
+    # jadi banyak proses; 256 cukup longgar untuk Node.
+    pids_limit: 256
+    mem_limit: 512m
+    security_opt:
+      # Proses di dalam container tidak bisa menambah privilege lewat binary
+      # setuid (sudo, su, mount, dll).
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Tidak ada alasan aplikasi web memegang capability apa pun. Semua yang
+    # dibutuhkan (bind :3000 non-privileged, baca/tulis volume) tidak butuh cap.
 
 volumes:
   pgdata:
