@@ -52,7 +52,10 @@ export async function POST(req: NextRequest) {
     const response = NextResponse.json({ success: true });
     await setAdminCookie(response);
     return response;
-  } catch {
+  } catch (e) {
+    // Tanpa ini penyebabnya hilang: ADMIN_SECRET tidak sah membuat
+    // setAdminCookie melempar, dan UI melaporkannya sebagai "Password salah".
+    console.error("[auth/login]", e);
     return NextResponse.json({ error: "Login failed" }, { status: 500 });
   }
 }

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test",
-    "db:migrate": "node scripts/db.mjs"
+    "db:migrate": "node scripts/db.mjs",
+    "admin:hash": "node scripts/hash-password.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

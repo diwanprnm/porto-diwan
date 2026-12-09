@@ -34,11 +34,19 @@ const TOKEN_MAX_AGE = 60 * 60 * 8; // 8 hours
 // Diperiksa sekali di sini supaya penyebabnya muncul eksplisit saat container
 // start, bukan jadi teka-teki berjam-jam.
 const ADMIN_HASH = process.env.ADMIN_PASSWORD_HASH;
-if (ADMIN_HASH && !/^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(ADMIN_HASH)) {
+if (!ADMIN_HASH) {
+  console.error("[auth] ADMIN_PASSWORD_HASH kosong — semua login admin ditolak.");
+} else if (!/^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(ADMIN_HASH)) {
   console.error(
     "[auth] ADMIN_PASSWORD_HASH di-set tetapi bukan hash bcrypt yang sah " +
       `(${ADMIN_HASH.length} karakter; harus tepat 60). Semua login admin akan ditolak. ` +
-      "Buat hash baru dengan: node -e \"console.log(require('bcryptjs').hashSync('passwordBaru', 10))\""
+      "Buat hash baru dengan: npm run admin:hash -- 'passwordBaru'"
+  );
+}
+if (!process.env.ADMIN_SECRET || process.env.ADMIN_SECRET.length < 32) {
+  console.error(
+    "[auth] ADMIN_SECRET kosong atau kurang dari 32 karakter. Login admin akan " +
+      "gagal dengan 500 SETELAH password lolos. Buat dengan: openssl rand -hex 32"
   );
 }
 
