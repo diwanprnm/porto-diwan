@@ -45,9 +45,15 @@ graft/
 .claude
 .hallmark
 
+.trail/
+
 # Ledger artefak — dibuat oleh scripts/deploy-ledger.sh. Di server isinya nyata
 # dan berguna; di mesin lokal ia cuma sisa kalau skripnya dites manual, jadi
 # tidak boleh ikut ter-commit.
 .deploy-map
 .deploy-map.tmp.*
 
+
+# Trail (perkakas lokal per-mesin). Hooks-nya CommonJS yang di-generate;
+# tidak boleh ikut CI, dan tiap mesin butuh versinya sendiri.
+.trail/
