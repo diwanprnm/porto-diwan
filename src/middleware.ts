@@ -144,6 +144,19 @@ async function storedDefaultLocale(): Promise<Locale> {
 }
 
 export async function middleware(request: NextRequest) {
+  // Tidak ada Server Action di aplikasi ini (`grep "use server" src/` kosong).
+  // Setiap request yang membawa header `Next-Action` karena itu pasti probe atau
+  // scanner — payload PoC CVE-2025-55182 dikirim persis dengan `Next-Action: x`,
+  // dan Next melaporkannya sebagai `[Error: The Server Reference ID did not
+  // match the expected format]` di setiap percobaan, membanjiri log.
+  //
+  // Ditolak di sini, sebelum passthrough: tidak ada yang sah untuk dilayani.
+  // ponytail: kalau nanti Server Action ditambahkan, hapus cabang ini — kalau
+  // tidak, action pertamamu akan 404.
+  if (request.headers.has("next-action")) {
+    return new NextResponse("Not Found", { status: 404 });
+  }
+
   const { pathname, search } = request.nextUrl;
 
   if (isPassthrough(pathname)) return NextResponse.next();

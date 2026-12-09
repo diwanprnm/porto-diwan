@@ -54,7 +54,12 @@ export default function LoginGate() {
                   body: JSON.stringify({ password: fd.get('password') }),
                 });
                 if (res.ok) { window.location.reload(); }
-                else { alert('Password salah'); }
+                else {
+                  // Kalau server menolak karena 429/500, "Password salah"
+                  // menyesatkan — password-nya belum tentu pernah diperiksa.
+                  const data = await res.json().catch(() => ({}));
+                  alert(data.error || 'Password salah');
+                }
               });
             `,
           }}
