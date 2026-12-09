@@ -452,6 +452,13 @@ export default function AdminEditor() {
           <input className={input} value={data.contact.location} onChange={(e) => updateContact("location", e.target.value)} />
           <label className={label}>Email</label>
           <input className={input} value={data.contact.email} onChange={(e) => updateContact("email", e.target.value)} />
+          <label className={label}>No. HP</label>
+          <input
+            className={input}
+            value={data.contact.phone}
+            placeholder="+62 812 3456 7890"
+            onChange={(e) => updateContact("phone", e.target.value)}
+          />
         </section>
 
         {/* Education */}
