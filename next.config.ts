@@ -19,9 +19,6 @@ const nextConfig: NextConfig = {
   // bundler, hasilnya sering gagal saat runtime. Dibiarkan sebagai package
   // eksternal supaya di-resolve Node seperti biasa.
   serverExternalPackages: ["pg"],
-  // ISR: daripada full static export, kita pakai Node.js runtime
-  // agar API routes + revalidation berfungsi
-  output: "standalone",
   // Header keamanan. Tanpa ini tidak ada satu pun dari ini yang dikirim, dan
   // halaman admin berbagi origin dengan seluruh isi yang bisa diedit admin.
   async headers() {
