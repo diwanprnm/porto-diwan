@@ -133,6 +133,10 @@ const en = {
 
   footer: "© {year} {name}. Built with Next.js & Tailwind CSS.",
   projectImageAlt: "{name} interface",
+
+  // Hero action. `href` lives in src/lib/cv.ts — the label is only the verb.
+  downloadCv: "Download CV",
+  ariaDownloadCv: "Download CV as PDF",
 };
 
 export type Dict = typeof en;
@@ -187,6 +191,9 @@ const id: Dict = {
 
   footer: "© {year} {name}. Dibuat dengan Next.js & Tailwind CSS.",
   projectImageAlt: "Antarmuka {name}",
+
+  downloadCv: "Unduh CV",
+  ariaDownloadCv: "Unduh CV dalam format PDF",
 };
 
 export const DICT: Record<Locale, Dict> = { en, id };
