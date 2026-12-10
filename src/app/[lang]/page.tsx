@@ -123,6 +123,24 @@ export default async function Home({
           {profile.bio}
         </p>
 
+        {/* Tombol unduh CV. Filenya ditaruh di public/cv-diwan-purnama.pdf.
+            `download` hanya menyiratkan nama file — browser tetap ikut nama
+            asli dari server, jadi keduanya sengaja sama.
+            Kalau filenya belum ada, tombol tetap tampil; yang gagal adalah
+            klik-nya (404), bukan halamannya. Itu disengaja: halaman portofolio
+            tidak boleh ikut mati karena satu PDF belum di-upload. */}
+        <a
+          href="/cv-diwan-purnama.pdf"
+          download="CV Diwan Purnama.pdf"
+          aria-label={dict.ariaDownloadCv}
+          className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-teal-500/40 bg-teal-500/10 px-4 py-2.5 text-sm font-medium text-teal-300 transition-colors hover:border-teal-400 hover:bg-teal-500/20 hover:text-teal-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
+        >
+          <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          {dict.downloadCv}
+        </a>
+
         {/* Section nav — rail. Sticky sidebar keeps it on screen while the
             content column scrolls, so it doubles as a reading position. */}
         <SectionNav
