@@ -13,6 +13,10 @@ const ALLOWED: Record<string, string> = {
   "image/webp": "webp",
   "image/gif": "gif",
   "image/svg+xml": "svg",
+  // CV. Disimpan di tabel `images` yang sama karena bentuknya persis sama:
+  // bytes + mime + satu URL permanen. Tabel terpisah untuk satu file hanya
+  // menambah satu jalur baca/tulis yang harus dijaga.
+  "application/pdf": "pdf",
 };
 
 // POST /api/upload — admin upload gambar, tersimpan sebagai BLOB di database.
@@ -39,16 +43,20 @@ export async function POST(req: NextRequest) {
   }
 
   // Tipe file ditentukan dari MIME yang dikirim browser, dan itu bisa dipalsukan.
-  // Ini bukan celah yang berbahaya di sini: yang meng-upload hanya admin yang
-  // sudah login, dan gambar disajikan kembali dengan Content-Type dari kolom
-  // `mime` yang sudah divalidasi di bawah — bukan ditebak dari nama file.
-  const mime = file.type;
-  if (!Object.prototype.hasOwnProperty.call(ALLOWED, mime)) {
-    return NextResponse.json(
-      { error: `Tipe file tidak didukung: ${mime || "tidak diketahui"}. Pakai PNG, JPEG, WebP, GIF, atau SVG.` },
-      { status: 415 }
-    );
-  }
+    // Ini bukan celah yang berbahaya di sini: yang meng-upload hanya admin yang
+    // sudah login, dan isinya disajikan kembali dengan Content-Type dari kolom
+    // `mime` yang sudah divalidasi di bawah — bukan ditebak dari nama file.
+    // Selain itu `/api/images/[id]` mengirim `nosniff` + CSP sandbox, jadi file
+    // yang disamarkan sebagai PDF tetap tidak bisa mengeksekusi skrip.
+    const mime = file.type;
+    if (!Object.prototype.hasOwnProperty.call(ALLOWED, mime)) {
+      return NextResponse.json(
+        {
+          error: `Tipe file tidak didukung: ${mime || "tidak diketahui"}. Pakai PNG, JPEG, WebP, GIF, SVG, atau PDF.`,
+        },
+        { status: 415 }
+      );
+    }
 
   if (file.size > MAX_BYTES) {
     const mb = (file.size / 1024 / 1024).toFixed(1);
