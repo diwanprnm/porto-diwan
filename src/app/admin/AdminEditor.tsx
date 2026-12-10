@@ -459,6 +459,17 @@ export default function AdminEditor() {
             placeholder="+62 812 3456 7890"
             onChange={(e) => updateContact("phone", e.target.value)}
           />
+          {/* CV disimpan sebagai PDF di tabel `images` yang sama dengan foto,
+              jadi yang disimpan di data tetap URL /api/images/<id>. `kind="file"`
+              mematikan preview gambar (yang akan menampilkan kotak rusak untuk
+              PDF) dan membatasi dialog file ke .pdf. */}
+          <ImageField
+            kind="file"
+            label="File CV (PDF)"
+            value={data.contact.cv ?? ""}
+            onChange={(url) => updateContact("cv", url)}
+            hint="Kosongkan kalau CV belum siap — tombol unduh di halaman publik ikut hilang."
+          />
         </section>
 
         {/* Education */}

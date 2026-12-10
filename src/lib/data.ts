@@ -124,6 +124,12 @@ export type ProfileData = {
     email: string;
     phone: string;
     website: string;
+    /**
+     * URL PDF CV, hasil upload lewat /admin. Opsional: dokumen lama tidak punya
+     * kunci ini, dan tombol "Unduh CV" tidak dirender kalau kosong — lebih baik
+     * tidak ada tombol daripada tombol yang 404.
+     */
+    cv?: string;
   };
   education: Education[];
   skills: Skill[];

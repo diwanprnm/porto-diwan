@@ -23,11 +23,14 @@ export default function ImageField({
   onChange,
   label,
   hint,
+  kind = "image",
 }: {
   value: string;
   onChange: (url: string) => void;
   label: string;
   hint?: string;
+  /** "file" untuk PDF (CV): tanpa preview gambar, label tombol berbeda. */
+  kind?: "image" | "file";
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -63,7 +66,11 @@ export default function ImageField({
       <span className="block text-xs text-gray-400 mb-1">{label}</span>
       <div className="flex items-start gap-3">
         <div className="shrink-0 w-20 h-20 rounded-lg border border-slate-700 bg-slate-900 overflow-hidden flex items-center justify-center">
-          {value ? (
+          {kind === "file" ? (
+            <span className="text-[10px] text-slate-400 text-center px-1">
+              {value ? "PDF" : "belum ada file"}
+            </span>
+          ) : value ? (
             // Gambar dari /api/images bersifat dinamis dan sudah immutable, jadi
             // optimizer Next tidak memberi manfaat di sini. Direktif disable-nya
             // harus persis di baris tepat sebelum <img>: `disable-next-line`
@@ -90,11 +97,19 @@ export default function ImageField({
                 busy ? "opacity-50 cursor-not-allowed" : ""
               }`}
             >
-              {busy ? "Mengunggah…" : value ? "Ganti gambar" : "Pilih gambar"}
+              {busy
+                ? "Mengunggah…"
+                : kind === "file"
+                  ? value ? "Ganti file" : "Pilih file"
+                  : value ? "Ganti gambar" : "Pilih gambar"}
               <input
                 ref={fileRef}
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                accept={
+                  kind === "file"
+                    ? "application/pdf"
+                    : "image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                }
                 className="sr-only"
                 disabled={busy}
                 onChange={(e) => {
@@ -116,7 +131,9 @@ export default function ImageField({
           </div>
 
           <p className="text-[11px] text-slate-500 mt-1.5">
-            PNG, JPEG, WebP, GIF, atau SVG. Maks 5 MB.
+            {kind === "file"
+              ? "PDF. Maks 5 MB."
+              : "PNG, JPEG, WebP, GIF, atau SVG. Maks 5 MB."}
             {hint ? ` ${hint}` : ""}
           </p>
           {value && (
