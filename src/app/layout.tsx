@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import { DICT, isLocale } from "@/lib/i18n";
@@ -46,6 +46,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: dict.metaTitle,
     description: dict.metaDescription,
+    // icon.svg / apple-icon.png diambil otomatis sebagai file-konvensi dari
+    // src/app/. Ditulis eksplisit di sini supaya urutannya pasti: SVG dulu
+    // (tajam di semua ukuran), lalu apple-icon untuk iOS yang mengabaikan SVG.
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      shortcut: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+  };
+}
+
+/**
+ * `themeColor` bukan bagian dari Metadata di Next 15 — ia pindah ke
+ * `generateViewport`. Ditaruh di metadata, ia diabaikan dan hanya menghasilkan
+ * peringatan di log, jadi warna address bar Safari dan task switcher Android
+ * tidak pernah terkirim.
+ */
+export async function generateViewport(): Promise<Viewport> {
+  return {
+    // Sama dengan --color-accent di tokens.css. Favicon dan warna UI yang
+    // berbeda terbaca sebagai dua aplikasi berbeda.
+    themeColor: "#2b5cd9",
   };
 }
 
