@@ -116,6 +116,16 @@ export default function ProjectsEditor() {
     });
   const removeProj = (i: number) =>
     setData({ ...data, projects: data.projects.filter((_, idx) => idx !== i) });
+  // Urutan array = urutan tampil di halaman publik. saveProfileData menulis
+  // indeks array ke kolom projects.sort_order, jadi cukup menukar posisi di
+  // sini; tidak ada kolom urutan terpisah yang perlu diisi manual.
+  const moveProj = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= data.projects.length) return;
+    const projects = [...data.projects];
+    [projects[i], projects[j]] = [projects[j], projects[i]];
+    setData({ ...data, projects });
+  };
 
   async function save() {
     if (!data) return;
@@ -245,7 +255,29 @@ export default function ProjectsEditor() {
               <div key={i} className="bg-slate-900 p-3 rounded-lg mb-3 border border-slate-700">
                 <div className="flex justify-between mb-2">
                   <span className="text-xs text-gray-500 font-mono">#{i + 1}</span>
-                  <button onClick={() => removeProj(i)} className="text-xs text-red-400 hover:text-red-300">Remove</button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => moveProj(i, -1)}
+                      disabled={i === 0}
+                      aria-label={`Naikkan urutan ${loc(proj, "name") || `proyek #${i + 1}`}`}
+                      title="Naikkan"
+                      className="text-xs px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded disabled:opacity-30 disabled:cursor-not-allowed"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveProj(i, 1)}
+                      disabled={i === data.projects.length - 1}
+                      aria-label={`Turunkan urutan ${loc(proj, "name") || `proyek #${i + 1}`}`}
+                      title="Turunkan"
+                      className="text-xs px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded disabled:opacity-30 disabled:cursor-not-allowed"
+                    >
+                      ↓
+                    </button>
+                    <button onClick={() => removeProj(i)} className="text-xs text-red-400 hover:text-red-300">Remove</button>
+                  </div>
                 </div>
 
                 <label className={label}>Name</label>
